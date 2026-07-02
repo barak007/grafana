@@ -11,6 +11,7 @@ import { Branding } from 'app/core/components/Branding/Branding';
 import { ChangePassword } from '../ForgottenPassword/ChangePassword';
 import { Page } from '../Page/Page';
 
+import { DevLoginButton } from './DevLoginButton';
 import LoginCtrl from './LoginCtrl';
 import { LoginForm } from './LoginForm';
 import { LoginLayout, InnerBox } from './LoginLayout';
@@ -48,24 +49,27 @@ const LoginPage = () => {
                 )}
 
                 {!disableLoginForm && (
-                  <LoginForm
-                    onSubmit={login}
-                    loginHint={loginHint}
-                    passwordHint={passwordHint}
-                    isLoggingIn={isLoggingIn}
-                  >
-                    <Stack justifyContent="flex-end">
-                      {!config.auth.disableLogin && (
-                        <LinkButton
-                          className={styles.forgottenPassword}
-                          fill="text"
-                          href={`${config.appSubUrl}/user/password/send-reset-email`}
-                        >
-                          <Trans i18nKey="login.forgot-password">Forgot your password?</Trans>
-                        </LinkButton>
-                      )}
-                    </Stack>
-                  </LoginForm>
+                  <>
+                    <LoginForm
+                      onSubmit={login}
+                      loginHint={loginHint}
+                      passwordHint={passwordHint}
+                      isLoggingIn={isLoggingIn}
+                    >
+                      <Stack justifyContent="flex-end">
+                        {!config.auth.disableLogin && (
+                          <LinkButton
+                            className={styles.forgottenPassword}
+                            fill="text"
+                            href={`${config.appSubUrl}/user/password/send-reset-email`}
+                          >
+                            <Trans i18nKey="login.forgot-password">Forgot your password?</Trans>
+                          </LinkButton>
+                        )}
+                      </Stack>
+                    </LoginForm>
+                    <DevLoginButton onLogin={login} isLoggingIn={isLoggingIn} />
+                  </>
                 )}
                 <LoginServiceButtons />
                 {!disableUserSignUp && <UserSignup />}

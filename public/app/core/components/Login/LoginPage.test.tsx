@@ -37,6 +37,7 @@ jest.mock('@grafana/runtime', () => ({
 describe('Login Page', () => {
   beforeEach(() => {
     jest.resetAllMocks();
+    runtimeMock.config.buildInfo.env = 'production';
   });
 
   it('renders correctly', () => {
@@ -162,6 +163,39 @@ describe('Login Page', () => {
     expect(alert).toBeInTheDocument();
     expect(alert).toHaveTextContent(
       'You have exceeded the number of login attempts for this user. Please try again later.'
+    );
+  });
+
+  it('does not show dev login button in production', () => {
+    runtimeMock.config.buildInfo.env = 'production';
+
+    render(<LoginPage />);
+
+    expect(screen.queryByRole('button', { name: 'Log in as admin (dev)' })).not.toBeInTheDocument();
+  });
+
+  it('shows dev login button in development and logs in with default credentials', async () => {
+    runtimeMock.config.buildInfo.env = 'development';
+    Object.defineProperty(window, 'location', {
+      value: {
+        assign: jest.fn(),
+      },
+    });
+    postMock.mockResolvedValueOnce({ message: 'Logged in' });
+
+    render(<LoginPage />);
+
+    const devLoginButton = screen.getByRole('button', { name: 'Log in as admin (dev)' });
+    expect(devLoginButton).toBeInTheDocument();
+
+    await userEvent.click(devLoginButton);
+
+    await waitFor(() =>
+      expect(postMock).toHaveBeenCalledWith(
+        '/login',
+        { password: 'admin', user: 'admin' },
+        { showErrorAlert: false }
+      )
     );
   });
 });
