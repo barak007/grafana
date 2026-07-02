@@ -151,6 +151,7 @@ Build a specific plugin: `yarn workspace @grafana-plugins/<name> dev`
 ### Prerequisites
 
 - **Node.js v24.x** (see `.nvmrc` for exact version). Use `nvm install` / `nvm use` to match.
+- **Node PATH gotcha**: the VM injects `/exec-daemon` at the front of `PATH` on every command, and it contains a fixed Node v22 that shadows nvm even after `nvm use`. To force the repo's Node v24 for a command/session, prepend it explicitly: `export PATH="/home/ubuntu/.nvm/versions/node/v24.11.0/bin:$PATH"` (adjust the version to match `.nvmrc`). Do this in any shell/tmux session that runs `yarn`.
 - **Go 1.26.4** (see `go.mod`). Pre-installed in the VM.
 - **Yarn 4.11.0** via corepack (bundled in `.yarn/releases/`). Run `corepack enable` if `yarn` is not found.
 - **GCC** required for CGo/SQLite compilation of the backend.
